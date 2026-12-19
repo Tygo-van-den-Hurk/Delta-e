@@ -3,6 +3,7 @@
         "cachix",
         "direnv",
         "edolstra",
+        "fixedbitset",
         "Hurk",
         "MSVC",
         "nixos",

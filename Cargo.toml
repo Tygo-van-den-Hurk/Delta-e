@@ -7,3 +7,4 @@ edition = "2024"
 [dependencies]
 pest = "2.9.0"
 pest_derive = { version = "2.9.0", features = ["grammar-extras"] }
+fixedbitset = "0.5.9"
