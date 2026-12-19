@@ -1,8 +1,10 @@
 {
     "cSpell.words": [
         "cachix",
+        "direnv",
         "edolstra",
         "Hurk",
+        "MSVC",
         "nixos",
         "nixpkgs",
         "numtide",
