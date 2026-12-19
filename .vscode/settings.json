@@ -1,10 +1,12 @@
 {
     "cSpell.words": [
+        "boardgame",
         "cachix",
         "direnv",
         "edolstra",
         "fixedbitset",
         "Hurk",
+        "invariantly",
         "MSVC",
         "nixos",
         "nixpkgs",
