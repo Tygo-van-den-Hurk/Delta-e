@@ -1,0 +1,47 @@
+/// Tokens that are supposed to be ignored by the parser.
+WHITESPACE = _{ " " | "\n" | "\t" }
+
+/// A line that is supposed to be ignored by the parser.
+COMMENT = _{ "%" ~ (!"\n" ~ ANY)* }
+
+/// The main grammar for a state machine using the aldebaran format.
+Main = { SOI ~ AutHeader ~ AutEdge* ~ EOI }
+
+/// A number representing the initial state.
+InitialState = { ASCII_DIGIT+ }
+
+/// A number representing the number of transitions.
+NumberOfTransitions = { ASCII_DIGIT+ }
+
+/// A number representing the number of states.
+NumberOfStates = { ASCII_DIGIT+ }
+
+/// The `des` keyword.
+DesKeyword = { "des" }
+
+/// The header describing the states.
+AutHeader = {
+    DesKeyword ~ "(" ~
+        #initial_state = InitialState ~ "," ~
+        #number_of_transitions = NumberOfTransitions ~ "," ~
+        #number_of_states = NumberOfStates ~
+    ")"
+}
+
+/// The starting state of the edge.
+StartState =  { ASCII_DIGIT+ }
+
+/// The label of the edge.
+Label = { (!"\"" ~ ANY)* }
+
+/// The destination state of the edge.
+EndState = { ASCII_DIGIT+ }
+
+/// An edge between 2 states.
+AutEdge = { 
+    "(" ~ " "* ~ 
+        #start_state = StartState ~ "," ~
+        "\"" ~ #label = Label ~ "\"" ~ "," ~
+        #end_state = EndState ~ 
+    ")"
+}
