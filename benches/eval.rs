@@ -33,10 +33,31 @@ fn backends(criterion: &mut Criterion) {
             include_str!("../data/dining/dining_3.aut"),
             include_str!("../data/dining/plato_infinitely_often_can_eat.mcf"),
         ),
+        //
         (
-            "dining_4_eat_inf_often",
+            "dining_4_invariantly_plato_starves",
             include_str!("../data/dining/dining_4.aut"),
-            include_str!("../data/dining/plato_infinitely_often_can_eat.mcf"),
+            include_str!("../data/dining/invariantly_plato_starves.mcf"),
+        ),
+        (
+            "dining_1_invariantly_plato_starves",
+            include_str!("../data/dining/dining_1.aut"),
+            include_str!("../data/dining/invariantly_plato_starves.mcf"),
+        ),
+        (
+            "dining_2_invariantly_plato_starves",
+            include_str!("../data/dining/dining_2.aut"),
+            include_str!("../data/dining/invariantly_plato_starves.mcf"),
+        ),
+        (
+            "dining_3_invariantly_plato_starves",
+            include_str!("../data/dining/dining_3.aut"),
+            include_str!("../data/dining/invariantly_plato_starves.mcf"),
+        ),
+        (
+            "dining_4_invariantly_plato_starves",
+            include_str!("../data/dining/dining_4.aut"),
+            include_str!("../data/dining/invariantly_plato_starves.mcf"),
         ),
     ];
 
@@ -60,6 +81,12 @@ fn backends(criterion: &mut Criterion) {
     for case in &cases {
         let group_name = format!("eval/{}", case.name);
         let mut group = criterion.benchmark_group(group_name);
+
+        group.sample_size(200)
+            .measurement_time(std::time::Duration::from_secs(15))
+            .warm_up_time(std::time::Duration::from_secs(5))
+            .confidence_level(0.9999);
+
         group.throughput(Throughput::Elements( 
             case.state_machine.number_of_states() as u64
         ));
