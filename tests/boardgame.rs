@@ -58,7 +58,6 @@ mod tests {
                     satisfies(
                         &state_machine, 
                         &formula,
-                        state_machine.initial_state(),
                     ),
                     OUTCOMES[$sm][$f],
                     "State machine: robots_{}, formula: {}",
@@ -81,7 +80,6 @@ mod tests {
                     satisfies(
                         &state_machine, 
                         &formula,
-                        state_machine.initial_state(),
                     ),
                     OUTCOMES[$sm][$f],
                     "State machine: robots_{}, formula: {}",

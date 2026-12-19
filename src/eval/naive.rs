@@ -6,7 +6,6 @@ use ::fixedbitset::FixedBitSet;
 
 use crate::formula::Formula;
 use crate::formula::FixedPointIdentifier;
-use crate::state_machine::State;
 use crate::state_machine::StateMachine;
 
 type Environment<'a> = dyn Fn(FixedPointIdentifier) -> Option<&'a FixedBitSet> + 'a;
@@ -137,12 +136,11 @@ fn eval<'a>(
 pub fn satisfies<'a>(
     state_machine: &StateMachine<'a>,
     formula: &Formula<'a>,
-    initial_state: State,
 ) -> bool {
     let environment = |_: FixedPointIdentifier| -> Option<&FixedBitSet> { None };
     let number_of_states = state_machine.number_of_states();
     let mut all_states = FixedBitSet::with_capacity(number_of_states);
     all_states.set_range(..number_of_states, true);
     let result = eval(state_machine, &all_states, formula, &environment);
-    result.contains(initial_state)
+    result.contains(state_machine.initial_state())
 }

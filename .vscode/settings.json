@@ -1,7 +1,10 @@
 {
     "cSpell.words": [
+        "behaviour",
+        "bitsets",
         "boardgame",
         "cachix",
+        "Deque",
         "direnv",
         "edolstra",
         "fixedbitset",
@@ -11,6 +14,7 @@
         "nixos",
         "nixpkgs",
         "numtide",
+        "optimised",
         "pkgs",
         "rustc",
         "stdenv",

@@ -53,7 +53,6 @@ fn run_test(sm: usize, f: usize) {
         satisfies(
             &state_machine,
             &formula,
-            state_machine.initial_state(),
         ),
         OUTCOMES[sm][f],
         "State machine: {}, formula: {}",

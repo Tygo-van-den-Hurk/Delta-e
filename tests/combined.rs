@@ -30,7 +30,6 @@ mod tests {
                 satisfies(
                     &state_machine,
                     &formula,
-                    state_machine.initial_state(),
                 ),
                 result,
                 "form{}.mcf => {formula}",

@@ -1,31 +1,87 @@
 use ::std::hint::black_box;
+
+use ::criterion::Throughput;
 use ::criterion::criterion_group;
 use ::criterion::criterion_main;
+use ::criterion::BenchmarkId;
 use ::criterion::Criterion;
+
 use ::delta_e::formula::Formula;
 use ::delta_e::state_machine::StateMachine;
+use ::delta_e::eval::Algorithm;
+
+struct TestCase<'a> {
+    name: &'a str,
+    state_machine: StateMachine<'a>,
+    formula: Formula<'a>,
+}
 
 fn backends(criterion: &mut Criterion) {
-    let group_name = "eval";
-    let mut group = criterion.benchmark_group(group_name);
+    let inputs = [
+        (
+            "dining_1_eat_inf_often",
+            include_str!("../data/dining/dining_1.aut"),
+            include_str!("../data/dining/plato_infinitely_often_can_eat.mcf"),
+        ),
+        (
+            "dining_2_eat_inf_often",
+            include_str!("../data/dining/dining_2.aut"),
+            include_str!("../data/dining/plato_infinitely_often_can_eat.mcf"),
+        ),
+        (
+            "dining_3_eat_inf_often",
+            include_str!("../data/dining/dining_3.aut"),
+            include_str!("../data/dining/plato_infinitely_often_can_eat.mcf"),
+        ),
+        (
+            "dining_4_eat_inf_often",
+            include_str!("../data/dining/dining_4.aut"),
+            include_str!("../data/dining/plato_infinitely_often_can_eat.mcf"),
+        ),
+    ];
 
-    let input = include_str!("../data/dining/dining_5.aut");
-    let state_machine = StateMachine::try_from(input)
-        .expect("could not parse state machine from input");
+    let cases: Vec<TestCase> = inputs
+        .into_iter()
+        .map(|(name, aut, mcf)| TestCase {
+            name,
+            state_machine: StateMachine::try_from(aut)
+                .expect("could not parse state machine"),
+            formula: Formula::try_from(mcf)
+                .expect("could not parse formula"),
+        })
+        .collect();
 
-    let input = include_str!("../data/dining/plato_infinitely_often_can_eat.mcf");
-    let formula = Formula::try_from(input)
-        .expect("could not parse formula from input");
+    let algorithms = [
+        ("naive", Algorithm::Naive),
+        ("fast", Algorithm::Fast),
+        // ("default", Algorithm::Default),
+    ];
 
-    group.bench_function("naive", |benchmark| {
-        benchmark.iter(|| ::delta_e::eval::naive::satisfies(
-            black_box(&state_machine),
-            black_box(&formula),
-            black_box(state_machine.initial_state()),
-        ))
-    });
+    for case in &cases {
+        let group_name = format!("eval/{}", case.name);
+        let mut group = criterion.benchmark_group(group_name);
+        group.throughput(Throughput::Elements( 
+            case.state_machine.number_of_states() as u64
+        ));
 
-    group.finish();
+        for (name, algorithm) in &algorithms {
+            group.bench_with_input(
+                BenchmarkId::new("backend", name),
+                algorithm,
+                |benchmark, algorithm| {
+                    benchmark.iter(|| {
+                        ::delta_e::eval::satisfies(
+                            black_box(&case.state_machine),
+                            black_box(&case.formula),
+                            black_box(algorithm),
+                        )
+                    })
+                },
+            );
+        }
+
+        group.finish();
+    }
 }
 
 criterion_group!(eval, backends);
