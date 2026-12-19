@@ -1,6 +1,7 @@
 use ::delta_e::formula::Formula;
 use ::delta_e::state_machine::StateMachine;
-use ::delta_e::eval::naive::satisfies;
+use ::delta_e::eval::Algorithm;
+use ::delta_e::eval::satisfies;
 
 const NUMBER_OF_STATE_MACHINES: usize = 10;
 
@@ -46,7 +47,7 @@ mod tests {
 
     macro_rules! test_case {
 
-        ($name:ident, $sm:expr, $f:expr) => {
+        ($name:ident, $algo:expr, $sm:expr, $f:expr) => {
             #[test]
             fn $name() {
                 let state_machine = StateMachine::try_from(STATE_MACHINES[$sm])
@@ -58,6 +59,7 @@ mod tests {
                     satisfies(
                         &state_machine, 
                         &formula,
+                        &$algo,
                     ),
                     OUTCOMES[$sm][$f],
                     "State machine: robots_{}, formula: {}",
@@ -67,7 +69,7 @@ mod tests {
             }
         };
 
-        ($name:ident, $sm:expr, $f:expr, ignored) => {
+        ($name:ident, $algo:expr, $sm:expr, $f:expr, ignored) => {
             #[test]
             #[ignore = "Long-running test"]
             fn $name() {
@@ -80,6 +82,7 @@ mod tests {
                     satisfies(
                         &state_machine, 
                         &formula,
+                        &$algo,
                     ),
                     OUTCOMES[$sm][$f],
                     "State machine: robots_{}, formula: {}",
@@ -90,44 +93,87 @@ mod tests {
         };
     }
 
-    // Naive algorithm
-    test_case!(naive_robots_50_f1, 0, 0);
-    test_case!(naive_robots_50_f2, 0, 1);
-    test_case!(naive_robots_50_f3, 0, 2);
+    // Naive Algorithm
 
-    test_case!(naive_robots_100_f1, 1, 0);
-    test_case!(naive_robots_100_f2, 1, 1);
-    test_case!(naive_robots_100_f3, 1, 2);
+    test_case!(naive_robots_50_f1, Algorithm::Naive, 0, 0);
+    test_case!(naive_robots_50_f2, Algorithm::Naive, 0, 1);
+    test_case!(naive_robots_50_f3, Algorithm::Naive, 0, 2);
 
-    test_case!(naive_robots_150_f1, 2, 0, ignored);
-    test_case!(naive_robots_150_f2, 2, 1, ignored);
-    test_case!(naive_robots_150_f3, 2, 2, ignored);
+    test_case!(naive_robots_100_f1, Algorithm::Naive, 1, 0);
+    test_case!(naive_robots_100_f2, Algorithm::Naive, 1, 1);
+    test_case!(naive_robots_100_f3, Algorithm::Naive, 1, 2);
 
-    test_case!(naive_robots_200_f1, 3, 0, ignored);
-    test_case!(naive_robots_200_f2, 3, 1, ignored);
-    test_case!(naive_robots_200_f3, 3, 2, ignored);
+    test_case!(naive_robots_150_f1, Algorithm::Naive, 2, 0, ignored);
+    test_case!(naive_robots_150_f2, Algorithm::Naive, 2, 1, ignored);
+    test_case!(naive_robots_150_f3, Algorithm::Naive, 2, 2, ignored);
 
-    test_case!(naive_robots_250_f1, 4, 0, ignored);
-    test_case!(naive_robots_250_f2, 4, 1, ignored);
-    test_case!(naive_robots_250_f3, 4, 2, ignored);
+    test_case!(naive_robots_200_f1, Algorithm::Naive, 3, 0, ignored);
+    test_case!(naive_robots_200_f2, Algorithm::Naive, 3, 1, ignored);
+    test_case!(naive_robots_200_f3, Algorithm::Naive, 3, 2, ignored);
 
-    test_case!(naive_robots_300_f1, 5, 0, ignored);
-    test_case!(naive_robots_300_f2, 5, 1, ignored);
-    test_case!(naive_robots_300_f3, 5, 2, ignored);
+    test_case!(naive_robots_250_f1, Algorithm::Naive, 4, 0, ignored);
+    test_case!(naive_robots_250_f2, Algorithm::Naive, 4, 1, ignored);
+    test_case!(naive_robots_250_f3, Algorithm::Naive, 4, 2, ignored);
 
-    test_case!(naive_robots_350_f1, 6, 0, ignored);
-    test_case!(naive_robots_350_f2, 6, 1, ignored);
-    test_case!(naive_robots_350_f3, 6, 2, ignored);
+    test_case!(naive_robots_300_f1, Algorithm::Naive, 5, 0, ignored);
+    test_case!(naive_robots_300_f2, Algorithm::Naive, 5, 1, ignored);
+    test_case!(naive_robots_300_f3, Algorithm::Naive, 5, 2, ignored);
 
-    test_case!(naive_robots_400_f1, 7, 0, ignored);
-    test_case!(naive_robots_400_f2, 7, 1, ignored);
-    test_case!(naive_robots_400_f3, 7, 2, ignored);
+    test_case!(naive_robots_350_f1, Algorithm::Naive, 6, 0, ignored);
+    test_case!(naive_robots_350_f2, Algorithm::Naive, 6, 1, ignored);
+    test_case!(naive_robots_350_f3, Algorithm::Naive, 6, 2, ignored);
 
-    test_case!(naive_robots_450_f1, 8, 0, ignored);
-    test_case!(naive_robots_450_f2, 8, 1, ignored);
-    test_case!(naive_robots_450_f3, 8, 2, ignored);
+    test_case!(naive_robots_400_f1, Algorithm::Naive, 7, 0, ignored);
+    test_case!(naive_robots_400_f2, Algorithm::Naive, 7, 1, ignored);
+    test_case!(naive_robots_400_f3, Algorithm::Naive, 7, 2, ignored);
 
-    test_case!(naive_robots_500_f1, 9, 0, ignored);
-    test_case!(naive_robots_500_f2, 9, 1, ignored);
-    test_case!(naive_robots_500_f3, 9, 2, ignored);
+    test_case!(naive_robots_450_f1, Algorithm::Naive, 8, 0, ignored);
+    test_case!(naive_robots_450_f2, Algorithm::Naive, 8, 1, ignored);
+    test_case!(naive_robots_450_f3, Algorithm::Naive, 8, 2, ignored);
+
+    test_case!(naive_robots_500_f1, Algorithm::Naive, 9, 0, ignored);
+    test_case!(naive_robots_500_f2, Algorithm::Naive, 9, 1, ignored);
+    test_case!(naive_robots_500_f3, Algorithm::Naive, 9, 2, ignored);
+
+    // Fast Algorithm
+    
+    test_case!(fast_robots_50_f1, Algorithm::Fast, 0, 0);
+    test_case!(fast_robots_50_f2, Algorithm::Fast, 0, 1);
+    test_case!(fast_robots_50_f3, Algorithm::Fast, 0, 2);
+
+    test_case!(fast_robots_100_f1, Algorithm::Fast, 1, 0);
+    test_case!(fast_robots_100_f2, Algorithm::Fast, 1, 1);
+    test_case!(fast_robots_100_f3, Algorithm::Fast, 1, 2);
+
+    test_case!(fast_robots_150_f1, Algorithm::Fast, 2, 0, ignored);
+    test_case!(fast_robots_150_f2, Algorithm::Fast, 2, 1, ignored);
+    test_case!(fast_robots_150_f3, Algorithm::Fast, 2, 2, ignored);
+
+    test_case!(fast_robots_200_f1, Algorithm::Fast, 3, 0, ignored);
+    test_case!(fast_robots_200_f2, Algorithm::Fast, 3, 1, ignored);
+    test_case!(fast_robots_200_f3, Algorithm::Fast, 3, 2, ignored);
+
+    test_case!(fast_robots_250_f1, Algorithm::Fast, 4, 0, ignored);
+    test_case!(fast_robots_250_f2, Algorithm::Fast, 4, 1, ignored);
+    test_case!(fast_robots_250_f3, Algorithm::Fast, 4, 2, ignored);
+
+    test_case!(fast_robots_300_f1, Algorithm::Fast, 5, 0, ignored);
+    test_case!(fast_robots_300_f2, Algorithm::Fast, 5, 1, ignored);
+    test_case!(fast_robots_300_f3, Algorithm::Fast, 5, 2, ignored);
+
+    test_case!(fast_robots_350_f1, Algorithm::Fast, 6, 0, ignored);
+    test_case!(fast_robots_350_f2, Algorithm::Fast, 6, 1, ignored);
+    test_case!(fast_robots_350_f3, Algorithm::Fast, 6, 2, ignored);
+
+    test_case!(fast_robots_400_f1, Algorithm::Fast, 7, 0, ignored);
+    test_case!(fast_robots_400_f2, Algorithm::Fast, 7, 1, ignored);
+    test_case!(fast_robots_400_f3, Algorithm::Fast, 7, 2, ignored);
+
+    test_case!(fast_robots_450_f1, Algorithm::Fast, 8, 0, ignored);
+    test_case!(fast_robots_450_f2, Algorithm::Fast, 8, 1, ignored);
+    test_case!(fast_robots_450_f3, Algorithm::Fast, 8, 2, ignored);
+
+    test_case!(fast_robots_500_f1, Algorithm::Fast, 9, 0, ignored);
+    test_case!(fast_robots_500_f2, Algorithm::Fast, 9, 1, ignored);
+    test_case!(fast_robots_500_f3, Algorithm::Fast, 9, 2, ignored);
 }

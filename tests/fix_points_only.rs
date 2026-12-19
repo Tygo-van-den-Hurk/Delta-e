@@ -1,13 +1,13 @@
 use ::delta_e::formula::Formula;
 use ::delta_e::state_machine::StateMachine;
-use ::delta_e::eval::naive::satisfies;
+use ::delta_e::eval::satisfies;
+use ::delta_e::eval::Algorithm;
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn test_naive() {
+    fn test(algorithm: Algorithm) {
         let input = include_str!("../data/fix_points_only/test.aut");
         let state_machine = StateMachine::try_from(input)
             .expect("could not parse state machine from string");
@@ -30,11 +30,22 @@ mod tests {
                 satisfies(
                     &state_machine,
                     &formula,
+                    &algorithm,
                 ),
                 result,
                 "form{}.mcf => {formula}",
                 index + 1
             );
         }
+    }
+
+    #[test]
+    fn test_naive() {
+        test(Algorithm::Naive)
+    }
+
+    #[test]
+    fn test_fast() {
+        test(Algorithm::Fast)
     }
 }
