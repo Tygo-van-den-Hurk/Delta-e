@@ -1,0 +1,71 @@
+/// Tokens that are supposed to be ignored by the parser.
+WHITESPACE = _{ " " | "\n" | "\t" }
+
+/// A line that is supposed to be ignored by the parser.
+COMMENT = _{ "%" ~ (!"\n" ~ ANY)* }
+
+/// The main parser
+Main = { SOI ~ #expression = Expression ~ EOI }
+
+/// An identifier for an action.
+Action = @{ (ASCII_ALPHA_LOWER | "_") ~ (ASCII_ALPHA_LOWER | "_" | ASCII_DIGIT)* }
+
+/// An identifier for a fixed point.
+FixedPoint = @{ ASCII_ALPHA_UPPER }
+
+/// The constant `False`.
+False = { "false" }
+
+/// The constant `true`.
+True = { "true" }
+
+/// An and expression `&&`.
+And = { "(" ~ 
+    #left = Expression ~ 
+    "&&" ~ 
+    #right = Expression ~
+    ")"
+}
+
+/// An and expression `||`.
+Or = { "(" ~ 
+    #left = Expression ~ 
+    "||" ~ 
+    #right = Expression ~
+    ")"
+}
+
+/// The diamond modality: `<action>formula`.
+Diamond = { 
+    "<" ~
+    #action = Action ~
+    ">" ~ 
+    #expression = Expression
+}
+
+/// The box modality: `[action]formula`. Called square because of rusts use of box.
+Square = { 
+    "[" ~
+    #action = Action ~
+    "]" ~ 
+    #expression = Expression
+}
+
+/// A least fixed point nu X.<action>X`.
+Mu = { "mu" ~
+    #fixed_point = FixedPoint ~ 
+    "." ~ 
+    #expression = Expression
+}
+
+/// A greatest fixed point `mu X.<action>X`.
+Nu = { "nu" ~
+    #fixed_point = FixedPoint ~ 
+    "." ~ 
+    #expression = Expression
+}
+
+/// An expression which may contain sub-expressions.
+Expression = { True | False | FixedPoint
+    | And | Or | Diamond | Square | Mu | Nu
+}
