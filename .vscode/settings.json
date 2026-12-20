@@ -4,6 +4,7 @@
         "bitsets",
         "boardgame",
         "cachix",
+        "codegen",
         "Deque",
         "direnv",
         "edolstra",
