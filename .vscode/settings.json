@@ -13,12 +13,15 @@
         "MSVC",
         "nixos",
         "nixpkgs",
+        "nullglob",
         "numtide",
         "optimised",
         "pkgs",
         "rustc",
+        "shopt",
         "stdenv",
         "treefmt",
-        "Tygo"
+        "Tygo",
+        "webp"
     ]
 }
