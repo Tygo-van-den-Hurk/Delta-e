@@ -3,11 +3,11 @@ name: Update GitHub Pages
 on:
   push:
     branches: [main, master, release, development]
-    paths: ["**/*.{md,html,jpeg,jpg,png,svg,webp}"]
+    paths: ["**/*.md","**/*.jpeg","**/*.jpg","**/*.png","**/*.svg","**/*.webp"]
   pull_request:
     branches: [main, master, release, development]
     types: [opened, synchronize, reopened]
-    paths: ["**/*.{md,html,jpeg,jpg,png,svg,webp}"]
+    paths: ["**/*.md","**/*.jpeg","**/*.jpg","**/*.png","**/*.svg","**/*.webp"]
   workflow_dispatch:
 
 permissions:
