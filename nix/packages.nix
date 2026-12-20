@@ -33,6 +33,10 @@ in
           cargoLock.lockFile = paths.root + "/Cargo.lock";
 
           doInstallCheck = true;
+          passthru.updateScript = pkgs.nix-update-script { };
+          nativeInstallCheckInputs = with pkgs; [
+            versionCheckHook
+          ];
 
           meta = with lib; rec {
             inherit (cargoToml.package) description;

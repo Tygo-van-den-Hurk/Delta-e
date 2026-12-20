@@ -17,6 +17,7 @@
         "nullglob",
         "numtide",
         "optimised",
+        "passthru",
         "pkgs",
         "rustc",
         "shopt",
