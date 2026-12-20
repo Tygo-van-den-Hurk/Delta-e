@@ -8,6 +8,8 @@ edition = "2024"
 pest = "2.9.0"
 pest_derive = { version = "2.9.0", features = ["grammar-extras"] }
 fixedbitset = "0.5.9"
+clap = { version = "4.6.6", features = ["derive"] }
+clap_complete = "4.6.9"
 
 [dev-dependencies]
 criterion = { version = "0.5", features = ["html_reports"] }
