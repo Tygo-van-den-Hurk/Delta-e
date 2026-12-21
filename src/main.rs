@@ -1,6 +1,7 @@
 //! Main CLI interface.
 
 use ::std::path::PathBuf;
+use ::std::time::Instant;
 
 use ::clap::ArgGroup;
 use ::clap::Parser;
@@ -96,6 +97,10 @@ struct Args {
     /// Whether to enable debug mode
     #[arg(short = 'd', long = "debug", default_value_t = false)]
     debug: bool,
+
+    /// Whether to print time stamps
+    #[arg(short = 't', long, default_value_t = false)]
+    print_timing: bool
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -128,6 +133,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 (Some(definition), None) => definition,
             };
 
+            if args.debug {
+                println!("parsing state machine");
+            }
+
+            let start_time_parsing_state_machine = match args.print_timing {
+                true => Some(Instant::now()),
+                false => None,
+            };
+
             let state_machine = match StateMachine::try_from(state_machine.as_str()) {
                 Ok(state_machine) => state_machine,
                 Err(error) => {
@@ -136,6 +150,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             };
 
+            if let Some(time) = start_time_parsing_state_machine {
+                println!(
+                    "parsing state machine took: {:?}",
+                    time.elapsed()
+                );
+            }
+            
             formulas.reserve(formula_files.len());
             for file in formula_files {
                 let formula = ::std::fs::read_to_string(file)?;
@@ -144,8 +165,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
             for formula in formulas {
 
-                let formula = Formula::try_from(formula.as_str());
-                let formula = match formula {
+                let start_time_parsing_formula = match args.print_timing {
+                    true => Some(Instant::now()),
+                    false => None,
+                };
+
+                let formula = match Formula::try_from(formula.as_str()) {
                     Ok(formula) => formula,
                     Err(error) => if ignore_formula_parse_error {
                         println!("[WARNING]: skipping invalid formula{error}");
@@ -156,12 +181,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     },
                 };
                 
+                if let Some(time) = start_time_parsing_formula {
+                    println!(
+                        "parsing formula took: {:?}",
+                        time.elapsed()
+                    );
+                }
+                
                 println!("Checking formula: {formula}");
+
+                let start_time_checking_formula = match args.print_timing {
+                    true => Some(Instant::now()),
+                    false => None,
+                };
+
                 let satisfied = satisfies(
                     &state_machine,
                     &formula,
                     &algorithm,
                 );
+
+                if let Some(time) = start_time_checking_formula {
+                    println!(
+                        "checking formula took: {:?}",
+                        time.elapsed(),
+                    );
+                }
                 
                 if satisfied {
                     println!("  ==> satisfied");
